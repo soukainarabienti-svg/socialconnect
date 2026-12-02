@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <title>SocialConnect — Connexion</title>
+    <link rel="icon" type="image/svg+xml" href="socialconnect-icon.svg">
+    <link rel="apple-touch-icon" href="socialconnect-icon.svg">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0B3D2E">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        :root {
+            --bg-grad: radial-gradient(circle at 15% 20%, #d9f2ea 0%, #f4faf7 45%, #e6f7f1 100%);
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --surface: #ffffff;
+            --input-bg: #f8fafc;
+            --border: #e2e8f0;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --purple-1: #008069;
+            --purple-2: #00a884;
+            --purple-soft: #d9f2ea;
+            --danger: #dc2626;
+        }
+
+        html, body {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        body {
+            background: var(--bg-grad);
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px;
+            overflow-x: hidden;
+        }
+
+        .auth-shell.checking { visibility: hidden; }
+
+        .auth-shell {
+            width: 100%;
+            max-width: 1080px;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        /* --- COLONNE GAUCHE : PRÉSENTATION --- */
+        .brand-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+
+        .brand-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #008069, #00a884);
+            color: #fff;
+            font-weight: 800;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 168, 132, 0.28);
+        }
+
+        .brand-name {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.4px; font-size: 16px;
+            color: var(--purple-1);
+        }
+
+        .hero-title {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 900;
+            line-height: 1.06;
+            letter-spacing: -1.5px;
+            margin-bottom: 18px;
+        }
+
+        .hero-title .grad {
+            background: linear-gradient(90deg, #008069, #00a884);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-desc {
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-muted);
+            max-width: 440px;
+            margin-bottom: 28px;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 16px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--purple-soft);
+            color: var(--purple-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .feature-card h3 {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .feature-card p {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .tagline-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: var(--purple-soft);
+            border: 1px solid #a7f3d0;
+            color: var(--purple-1);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        /* --- COLONNE DROITE : CARTE DE CONNEXION --- */
+        .auth-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 26px;
+            padding: 34px 32px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+            width: 100%;
+            max-width: 440px;
+            justify-self: end;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .card-header h2 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .card-header p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .auth-mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .mode-tab {
+            border: none;
+            background: transparent;
+            padding: 9px 10px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+        }
+
+        .mode-tab.active {
+            background: #ffffff;
+            color: var(--purple-1);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+        }
+
+        .field-group {
+            margin-bottom: 16px;
+        }
+
+        .field-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .field-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--purple-1);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .link-btn:hover { text-decoration: underline; }
+
+        .input-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--input-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 0 14px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--purple-2);
+            box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.16);
+            background: #fff;
+        }
+
+        .input-box.invalid { border-color: var(--danger); }
+
+        .input-box svg { color: #94a3b8; flex-shrink: 0; }
+
+        .input-box input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 13px 0;
+            font-size: 14.5px;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        .eye-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            display: flex;
+            padding: 4px;
+        }
+
+        .phone-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .country-select {
+            width: 104px;
+            flex-shrink: 0;
+            background: var(--input-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 0 8px;
+            font-size: 13.5px;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        .field-error {
+            color: var(--danger);
+            font-size: 12.5px;
+            margin-top: 6px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            background: linear-gradient(90deg, #008069, #00a884, #10b981);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(0, 168, 132, 0.28);
+            transition: opacity 0.15s, transform 0.1s;
+        }
+
+        .btn-primary:hover { opacity: 0.94; }
+        .btn-primary:active { transform: scale(0.99); }
+        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+        }
+        .divider::before, .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .btn-social-full {
+            width: 100%;
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn-social-full:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+        .social-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn-social-mini {
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-social-mini:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+        .card-footer {
+            text-align: center;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 16px;
+        }
+        .card-footer p {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .btn-outline {
+            background: #fff;
+            border: 1.5px solid #a7f3d0;
+            color: var(--purple-1);
+            border-radius: 12px;
+            padding: 10px 24px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-outline:hover { background: var(--purple-soft); }
+
+        .hidden { display: none !important; }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 10000;
+            max-width: 88vw;
+            text-align: center;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 860px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+                gap: 28px;
+                max-width: 460px;
+            }
+            .auth-card { justify-self: center; padding: 28px 22px; }
+            .hero-desc { margin-bottom: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-shell checking" id="auth-container">
+        <!-- COLONNE GAUCHE -->
+        <section class="hero-col" aria-label="Présentation de SocialConnect">
+            <div class="brand-row">
+                <div class="brand-badge">SC</div>
+                <span class="brand-name">SocialConnect</span>
+            </div>
+
+            <h1 class="hero-title">
+                Connectez.<br>
+                <span class="grad">Partagez.</span><br>
+                <span class="grad">Inspirez.</span>
+            </h1>
+
+            <p class="hero-desc">
+                Échangez avec vos proches et collègues dans le monde entier. Partagez vos moments, idées et souvenirs dans une messagerie moderne.
+            </p>
+
+            <div class="feature-list">
+                <div class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div>
+                        <h3>Messagerie sécurisée</h3>
+                        <p>Synchronisation en temps réel &amp; stockage protégé</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    </div>
+                    <div>
+                        <h3>Communautés &amp; Statuts</h3>
+                        <p>Partagez vos moments et organisez vos groupes</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div>
+                        <h3>Confidentialité &amp; Sécurité</h3>
+                        <p>Verrouillage par code PIN SHA-256 &amp; mode Fantôme</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tagline-pill">★ PARTAGER • CONNECTER • DÉCOUVRIR</div>
+        </section>
+
+        <!-- COLONNE DROITE : CARTE AUTH -->
+        <section class="auth-card" aria-label="Connexion">
+            <div class="card-header">
+                <h2 id="auth-title">Bon retour</h2>
+                <p id="auth-subtitle">Connectez-vous à votre espace social</p>
+            </div>
+
+            <div class="auth-mode-tabs" role="tablist">
+                <button type="button" class="mode-tab active" id="tab-email" onclick="switchAuthTab('email')">E-mail</button>
+                <button type="button" class="mode-tab" id="tab-phone" onclick="switchAuthTab('phone')">Téléphone (SMS)</button>
+            </div>
+
+            <!-- FORMULAIRE E-MAIL / MOT DE PASSE -->
+            <form id="email-form" novalidate>
+                <div class="field-group">
+                    <div class="field-top">
+                        <label class="field-label" for="email-input">Adresse e-mail</label>
+                    </div>
+                    <div class="input-box" id="email-box">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        <input type="email" id="email-input" autocomplete="email" placeholder="nom@exemple.com">
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <div class="field-top">
+                        <label class="field-label" for="password-input">Mot de passe</label>
+                        <button type="button" class="link-btn" id="forgot-pwd-btn" onclick="handleForgotPassword()">Mot de passe oublié ?</button>
+                    </div>
+                    <div class="input-box" id="password-box">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <input type="password" id="password-input" autocomplete="current-password" placeholder="••••••••">
+                        <button type="button" class="eye-btn" aria-label="Afficher le mot de passe" onclick="togglePasswordVisibility()">👁️</button>
+                    </div>
+                    <p class="field-error" id="email-error" hidden></p>
+                </div>
+
+                <button type="submit" class="btn-primary" id="email-submit-btn">→ Se connecter</button>
+            </form>
+
+            <!-- FORMULAIRE TÉLÉPHONE (SMS) -->
+            <form id="phone-form" class="hidden" novalidate>
+                <div class="field-group">
+                    <div class="field-top">
+                        <label class="field-label" for="phone-number">Numéro de téléphone</label>
+                    </div>
+                    <div class="phone-row">
+                        <select id="country-code" class="country-select" aria-label="Indicatif du pays">
+                            <option value="+261" data-trunk="0" data-min="9" data-placeholder="34 12 345 67" selected>🇲🇬 +261</option>
+                            <option value="+269" data-min="7" data-placeholder="321 23 45">🇰🇲 +269</option>
+                            <option value="+33" data-trunk="0" data-min="9" data-placeholder="6 12 34 56 78">🇫🇷 +33</option>
+                            <option value="+230" data-min="7" data-placeholder="5712 3456">🇲🇺 +230</option>
+                            <option value="+262" data-trunk="0" data-min="9" data-placeholder="692 12 34 56">🇷🇪 +262</option>
+                        </select>
+                        <div class="input-box" style="flex:1;" id="phone-box">
+                            <input type="tel" id="phone-number" inputmode="tel" autocomplete="tel" placeholder="34 12 345 67">
+                        </div>
+                    </div>
+                    <p class="field-error" id="phone-error" hidden>Entre un numéro valide pour ce pays.</p>
+                </div>
+                <div id="recaptcha-container"></div>
+                <button type="submit" class="btn-primary" id="phone-submit-btn">Recevoir le code SMS</button>
+            </form>
+
+            <!-- ÉCRAN CODE OTP -->
+            <form id="otp-form" class="hidden" novalidate>
+                <div class="field-group">
+                    <div class="field-top">
+                        <label class="field-label" for="otp-code">Code SMS (6 chiffres)</label>
+                        <button type="button" class="link-btn" id="btn-back">Modifier</button>
+                    </div>
+                    <div class="input-box">
+                        <input type="text" id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="• • • • • •" style="text-align:center; letter-spacing:6px; font-weight:700;">
+                    </div>
+                    <p class="field-error" id="otp-error" hidden>Code incorrect, réessaie.</p>
+                </div>
+                <button type="submit" class="btn-primary" id="otp-submit-btn">Vérifier le numéro</button>
+                <div style="text-align:center; margin-top:12px;">
+                    <button type="button" id="btn-resend" class="link-btn" disabled>Renvoyer le code (60s)</button>
+                </div>
+            </form>
+
+            <div class="divider">OU</div>
+
+            <button type="button" class="btn-social-full" onclick="handleGoogleSignIn()">
+                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 16.1C3.5 20.1 7.4 23 12 23z"/></svg>
+                Continuer avec Google
+            </button>
+
+            <div class="social-row">
+                <button type="button" class="btn-social-mini" onclick="enterGuestMode()">
+                    <span>👤</span> Invité
+                </button>
+                <button type="button" class="btn-social-mini" onclick="switchAuthTab('phone')">
+                    <span>📱</span> SMS rapide
+                </button>
+            </div>
+
+            <div class="card-footer">
+                <p id="footer-prompt">Pas encore de compte ?</p>
+                <button type="button" class="btn-outline" id="toggle-signup-btn" onclick="toggleSignupMode()">Créer un compte</button>
+            </div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            RecaptchaVerifier,
+            signInWithPhoneNumber,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            sendPasswordResetEmail,
+            GoogleAuthProvider,
+            signInWithPopup
+        } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCMH2RSwCjQzmo6ucmGlBt8bCPbZmoQGQM",
+            authDomain: "socialconnect-90b00.firebaseapp.com",
+            projectId: "socialconnect-90b00",
+            storageBucket: "socialconnect-90b00.firebasestorage.app",
+            messagingSenderId: "219208251509",
+            appId: "1:219208251509:web:834c9bf1628b5e5f2c603c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        auth.languageCode = 'fr';
+        const db = getFirestore(app);
+
+        let recaptchaVerifier = null;
+        let confirmation = null;
+        let verifying = false;
+        let redirecting = false;
+
+        function goHome() {
+            if (redirecting) return;
+            redirecting = true;
+            window.location.replace('accueil.html');
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user && !verifying) { goHome(); return; }
+            if (!user) document.getElementById('auth-container').classList.remove('checking');
+        });
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted && auth.currentUser && !verifying) goHome();
+        });
+
+        function resetRecaptcha() {
+            if (recaptchaVerifier) {
+                try { recaptchaVerifier.clear(); } catch (e) {}
+                recaptchaVerifier = null;
+            }
+            const c = document.getElementById('recaptcha-container');
+            if (c) c.innerHTML = '';
+        }
+
+        function ensureRecaptcha() {
+            if (!recaptchaVerifier) {
+                recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' });
+            }
+            return recaptchaVerifier;
+        }
+
+        window.sendVerificationCode = async function (fullNumber) {
+            try {
+                confirmation = await signInWithPhoneNumber(auth, fullNumber, ensureRecaptcha());
+                return { ok: true };
+            } catch (e) {
+                resetRecaptcha();
+                return { ok: false, code: (e && e.code) || 'unknown' };
+            }
+        };
+
+        window.confirmVerificationCode = async function (code) {
+            if (!confirmation) return { ok: false, code: 'no-confirmation' };
+            verifying = true;
+            try {
+                const cred = await confirmation.confirm(code);
+                const user = cred.user;
+                try {
+                    await setDoc(doc(db, 'users', user.phoneNumber), {
+                        phone: user.phoneNumber,
+                        uid: user.uid,
+                        lastLoginAt: serverTimestamp()
+                    }, { merge: true });
+                } catch (e) {}
+                goHome();
+                return { ok: true };
+            } catch (e) {
+                verifying = false;
+                return { ok: false, code: (e && e.code) || 'unknown' };
+            }
+        };
+
+        async function saveUserProfile(user) {
+            try {
+                await setDoc(doc(db, 'users', user.uid), {
+                    email: user.email || null,
+                    phone: user.phoneNumber || null,
+                    uid: user.uid,
+                    lastLoginAt: serverTimestamp()
+                }, { merge: true });
+            } catch (e) { console.warn('Erreur annuaire:', e); }
+        }
+
+        window.signInEmail = async function (email, pwd, isSignup) {
+            try {
+                let cred;
+                if (isSignup) {
+                    cred = await createUserWithEmailAndPassword(auth, email, pwd);
+                } else {
+                    try {
+                        cred = await signInWithEmailAndPassword(auth, email, pwd);
+                    } catch (err) {
+                        if (err.code === 'auth/user-not-found') {
+                            cred = await createUserWithEmailAndPassword(auth, email, pwd);
+                        } else {
+                            throw err;
+                        }
+                    }
+                }
+                await saveUserProfile(cred.user);
+                goHome();
+                return { ok: true };
+            } catch (e) {
+                return { ok: false, code: (e && e.code) || 'unknown' };
+            }
+        };
+
+        window.resetEmailPassword = async function (email) {
+            try {
+                await sendPasswordResetEmail(auth, email);
+                return { ok: true };
+            } catch (e) {
+                return { ok: false, code: (e && e.code) || 'unknown' };
+            }
+        };
+
+        window.signInWithGooglePopup = async function () {
+            try {
+                const provider = new GoogleAuthProvider();
+                const cred = await signInWithPopup(auth, provider);
+                await saveUserProfile(cred.user);
+                goHome();
+                return { ok: true };
+            } catch (e) {
+                return { ok: false, code: (e && e.code) || 'unknown' };
+            }
+        };
+    </script>
+
+    <script>
+        const authContainer = document.getElementById('auth-container');
+        const emailForm = document.getElementById('email-form');
+        const phoneForm = document.getElementById('phone-form');
+        const otpForm = document.getElementById('otp-form');
+        const countrySelect = document.getElementById('country-code');
+        const phoneNumberInput = document.getElementById('phone-number');
+        const otpCodeInput = document.getElementById('otp-code');
+        const phoneError = document.getElementById('phone-error');
+        const otpError = document.getElementById('otp-error');
+        const emailError = document.getElementById('email-error');
+        const phoneSubmitBtn = document.getElementById('phone-submit-btn');
+        const otpSubmitBtn = document.getElementById('otp-submit-btn');
+        const emailSubmitBtn = document.getElementById('email-submit-btn');
+        const btnResend = document.getElementById('btn-resend');
+        const btnBack = document.getElementById('btn-back');
+
+        let isSignupMode = false;
+        let pendingFullNumber = '';
+        let resendTimer = null;
+        let toastTimer = null;
+
+        setTimeout(() => authContainer.classList.remove('checking'), 3000);
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+        }
+
+        function switchAuthTab(tab) {
+            document.getElementById('tab-email').classList.toggle('active', tab === 'email');
+            document.getElementById('tab-phone').classList.toggle('active', tab === 'phone');
+            emailForm.classList.toggle('hidden', tab !== 'email');
+            phoneForm.classList.toggle('hidden', tab !== 'phone');
+            otpForm.classList.add('hidden');
+            if (tab === 'phone') {
+                document.getElementById('auth-title').textContent = 'Connexion par SMS';
+                document.getElementById('auth-subtitle').textContent = 'Vérifiez votre numéro en toute sécurité';
+                phoneNumberInput.focus();
+            } else {
+                updateEmailModeText();
+            }
+        }
+
+        function updateEmailModeText() {
+            document.getElementById('auth-title').textContent = isSignupMode ? 'Créer un compte' : 'Bon retour';
+            document.getElementById('auth-subtitle').textContent = isSignupMode ? 'Rejoignez SocialConnect en quelques secondes' : 'Connectez-vous à votre espace social';
+            emailSubmitBtn.textContent = isSignupMode ? '→ Créer mon compte' : '→ Se connecter';
+            document.getElementById('footer-prompt').textContent = isSignupMode ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?';
+            document.getElementById('toggle-signup-btn').textContent = isSignupMode ? 'Se connecter' : 'Créer un compte';
+        }
+
+        function toggleSignupMode() {
+            isSignupMode = !isSignupMode;
+            switchAuthTab('email');
+        }
+
+        function togglePasswordVisibility() {
+            const inp = document.getElementById('password-input');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function enterGuestMode() {
+            window.location.href = 'accueil.html';
+        }
+
+        function authErrorMessage(code) {
+            switch (code) {
+                case 'auth/invalid-email': return 'Adresse e-mail invalide.';
+                case 'auth/user-not-found':
+                case 'auth/invalid-credential': return 'E-mail ou mot de passe incorrect.';
+                case 'auth/wrong-password': return 'Mot de passe incorrect.';
+                case 'auth/email-already-in-use': return 'Un compte existe déjà avec cet e-mail.';
+                case 'auth/weak-password': return 'Le mot de passe doit contenir au moins 6 caractères.';
+                case 'auth/operation-not-allowed': return 'Cette méthode n\'est pas activée dans Firebase (utilisez SMS ou Invité).';
+                case 'auth/unauthorized-domain': return 'Domaine non autorisé dans Firebase (utilisez un serveur local autorisé ou le mode Invité).';
+                case 'auth/popup-closed-by-user': return 'Fenêtre Google fermée avant la fin.';
+                case 'auth/invalid-phone-number': return 'Numéro invalide pour ce pays.';
+                case 'auth/too-many-requests': return 'Trop de tentatives. Réessayez plus tard.';
+                case 'auth/network-request-failed': return 'Pas de connexion réseau.';
+                case 'auth/invalid-verification-code': return 'Code incorrect, réessaie.';
+                case 'auth/code-expired': return 'Code expiré. Demande un nouveau code.';
+                default: return `Erreur (${code}).`;
+            }
+        }
+
+        emailForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email-input').value.trim();
+            const pwd = document.getElementById('password-input').value;
+            if (!email || !email.includes('@')) {
+                emailError.textContent = 'Entre une adresse e-mail valide.';
+                emailError.hidden = false;
+                return;
+            }
+            if (pwd.length < 6) {
+                emailError.textContent = 'Le mot de passe doit contenir au moins 6 caractères.';
+                emailError.hidden = false;
+                return;
+            }
+            emailError.hidden = true;
+            if (!window.signInEmail) {
+                showToast('Service indisponible hors serveur — utilisez le mode Invité');
+                return;
+            }
+            emailSubmitBtn.disabled = true;
+            emailSubmitBtn.textContent = isSignupMode ? 'Création…' : 'Connexion…';
+            const res = await window.signInEmail(email, pwd, isSignupMode);
+            emailSubmitBtn.disabled = false;
+            updateEmailModeText();
+            if (!res.ok) {
+                emailError.textContent = authErrorMessage(res.code);
+                emailError.hidden = false;
+            }
+        });
+
+        async function handleForgotPassword() {
+            const email = document.getElementById('email-input').value.trim();
+            if (!email || !email.includes('@')) {
+                showToast('Entre d\'abord ton adresse e-mail');
+                document.getElementById('email-input').focus();
+                return;
+            }
+            if (!window.resetEmailPassword) { showToast('Service indisponible'); return; }
+            const res = await window.resetEmailPassword(email);
+            if (res.ok) showToast('E-mail de réinitialisation envoyé');
+            else showToast(authErrorMessage(res.code));
+        }
+
+        async function handleGoogleSignIn() {
+            if (!window.signInWithGooglePopup) {
+                showToast('Connexion Google indisponible en file:// — lancez via Live Server ou utilisez Invité');
+                return;
+            }
+            const res = await window.signInWithGooglePopup();
+            if (!res.ok) showToast(authErrorMessage(res.code));
+        }
+
+        // --- Téléphone / SMS ---
+        function getSelectedCountry() {
+            const opt = countrySelect.options[countrySelect.selectedIndex];
+            return {
+                dial: opt.value,
+                minDigits: parseInt(opt.dataset.min, 10),
+                placeholder: opt.dataset.placeholder,
+                trunkZero: opt.dataset.trunk === '0'
+            };
+        }
+
+        countrySelect.addEventListener('change', () => {
+            phoneNumberInput.placeholder = getSelectedCountry().placeholder;
+            phoneError.hidden = true;
+        });
+        phoneNumberInput.placeholder = getSelectedCountry().placeholder;
+
+        function onlyDigits(v) { return v.replace(/\D/g, ''); }
+
+        function buildE164(country, rawValue) {
+            let digits = onlyDigits(rawValue);
+            if (country.trunkZero && digits.startsWith('0')) digits = digits.slice(1);
+            return { digits, full: `${country.dial}${digits}` };
+        }
+
+        function startResendCountdown() {
+            let seconds = 60;
+            btnResend.disabled = true;
+            btnResend.textContent = `Renvoyer le code (${seconds}s)`;
+            clearInterval(resendTimer);
+            resendTimer = setInterval(() => {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(resendTimer);
+                    btnResend.disabled = false;
+                    btnResend.textContent = 'Renvoyer le code';
+                } else {
+                    btnResend.textContent = `Renvoyer le code (${seconds}s)`;
+                }
+            }, 1000);
+        }
+
+        phoneForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (phoneSubmitBtn.disabled) return;
+            const country = getSelectedCountry();
+            const { digits, full } = buildE164(country, phoneNumberInput.value);
+            if (digits.length < country.minDigits || digits.length > 12) {
+                phoneError.textContent = 'Entre un numéro valide pour ce pays.';
+                phoneError.hidden = false;
+                return;
+            }
+            if (!window.sendVerificationCode) {
+                phoneError.textContent = 'Service SMS indisponible (utilisez Live Server ou Invité).';
+                phoneError.hidden = false;
+                return;
+            }
+            phoneError.hidden = true;
+            phoneSubmitBtn.disabled = true;
+            phoneSubmitBtn.textContent = 'Envoi du SMS…';
+            const res = await window.sendVerificationCode(full);
+            phoneSubmitBtn.disabled = false;
+            phoneSubmitBtn.textContent = 'Recevoir le code SMS';
+            if (!res.ok) {
+                phoneError.textContent = authErrorMessage(res.code);
+                phoneError.hidden = false;
+                return;
+            }
+            pendingFullNumber = full;
+            otpCodeInput.value = '';
+            otpError.hidden = true;
+            document.getElementById('auth-subtitle').textContent = `Code envoyé au ${country.dial} ${digits}`;
+            phoneForm.classList.add('hidden');
+            otpForm.classList.remove('hidden');
+            startResendCountdown();
+            showToast('SMS envoyé');
+            otpCodeInput.focus();
+        });
+
+        otpCodeInput.addEventListener('input', () => {
+            otpCodeInput.value = onlyDigits(otpCodeInput.value).slice(0, 6);
+            otpError.hidden = true;
+        });
+
+        otpForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (otpCodeInput.value.length !== 6) {
+                otpError.textContent = 'Le code contient 6 chiffres.';
+                otpError.hidden = false;
+                return;
+            }
+            otpSubmitBtn.disabled = true;
+            otpSubmitBtn.textContent = 'Vérification…';
+            const res = await window.confirmVerificationCode(otpCodeInput.value);
+            if (!res.ok) {
+                otpSubmitBtn.disabled = false;
+                otpSubmitBtn.textContent = 'Vérifier le numéro';
+                otpError.textContent = authErrorMessage(res.code);
+                otpError.hidden = false;
+                return;
+            }
+            clearInterval(resendTimer);
+        });
+
+        btnBack.addEventListener('click', () => {
+            clearInterval(resendTimer);
+            otpForm.classList.add('hidden');
+            phoneForm.classList.remove('hidden');
+        });
+
+        btnResend.addEventListener('click', async () => {
+            if (btnResend.disabled || !pendingFullNumber) return;
+            btnResend.disabled = true;
+            const res = await window.sendVerificationCode(pendingFullNumber);
+            if (!res.ok) {
+                btnResend.disabled = false;
+                btnResend.textContent = 'Renvoyer le code';
+                otpError.textContent = authErrorMessage(res.code);
+                otpError.hidden = false;
+                return;
+            }
+            showToast('Nouveau SMS envoyé');
+            startResendCountdown();
+        });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+    </script>
+</body>
+</html>
